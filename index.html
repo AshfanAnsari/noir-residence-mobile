@@ -67,7 +67,7 @@
     .scroll-track {
       position: relative;
       width: 100%;
-      height: 1100dvh;
+      height: 650svh;
       pointer-events: none;
     }
 
@@ -77,6 +77,7 @@
       inset: 0;
       width: 100%;
       height: 100dvh;
+      height: 100svh;
       background: #000;
       overflow: hidden;
       user-select: none;
@@ -161,7 +162,7 @@
          outline. Colour changed gold -> whitish the same day on the
          user's word ("instead of yellow make it whitish"). 0.32 reads
          clearly as a highlight while the floor behind it stays visible. */
-      fill: rgba(255, 255, 255, 0.32);
+      fill: rgba(255, 255, 255, 0.18);
       fill-opacity: 0;
       /* Outline whitish too, so the whole highlight (wash + edge) is one
          colour — the gold accent stays only on chips/UI, not the floor. */
@@ -1600,6 +1601,21 @@
         opacity: 0.4;
       }
     }
+
+    /* muz.li scroll beats: canvas sequence, captions, rail, end panel */
+    .stage-canvas { z-index: 2; }
+    .beat { position:absolute; left:20px; right:44px; z-index:9; pointer-events:none; opacity:0; will-change:opacity,transform; }
+    .beat-title { top:16svh; text-align:center; left:12px; right:12px; font-family:var(--serif); font-size:clamp(2rem,11vw,3.4rem); line-height:1.05; text-transform:uppercase; color:var(--ink); text-shadow:0 2px 30px rgba(0,0,0,.45); }
+    .beat-title small { display:block; font-family:var(--sans); font-size:10px; letter-spacing:.34em; color:var(--ink-muted); margin-top:14px; }
+    .beat-cap { bottom:15svh; }
+    .beat-cap .eyebrow { font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; }
+    .beat-cap h2 { font-family:var(--serif); font-weight:400; font-size:clamp(2.1rem,10vw,3.2rem); line-height:1.02; text-shadow:0 2px 30px rgba(0,0,0,.5); }
+    .beat-cap p { margin-top:10px; font-size:13px; line-height:1.5; color:var(--ink-muted); max-width:30ch; }
+    .progress-rail { position:absolute; right:16px; top:18svh; bottom:18svh; width:2px; z-index:11; background:rgba(247,243,236,.18); pointer-events:none; }
+    .progress-fill { width:100%; height:100%; background:var(--accent); transform-origin:top; transform:scaleY(0); }
+    .progress-rail i { position:absolute; left:-2px; width:6px; height:1px; background:rgba(247,243,236,.55); }
+    body.tap-lock, html.tap-lock { overflow:hidden; touch-action:none; }
+    @media (min-width:768px){ .stage{ width:min(100vw,calc(100svh*0.5625)); left:50%; right:auto; transform:translateX(-50%); } }
   </style>
 </head>
 <body>
@@ -1624,20 +1640,16 @@
       <img
         class="stage-media stage-still"
         id="still"
-        src="assets/final-frame.jpg"
+        src="assets/final-frame.webp"
         alt="Noir Residence black glass facade at sunset"
         decoding="async"
       >
-      <video
-        class="stage-media stage-video"
-        id="hero-video"
-        src="assets/scene.mp4"
-        poster="assets/hero-first.jpg"
-        muted
-        playsinline
-        preload="auto"
-        aria-hidden="true"
-      ></video>
+      <canvas class="stage-media stage-canvas" id="film-canvas" aria-hidden="true"></canvas>
+      <div class="beat beat-title" id="beat-title">Noir<small>RESIDENCE</small></div>
+      <div class="beat beat-cap" id="beat-1"><p class="eyebrow">Sunset Valley</p><h2>Black glass,<br>warm light.</h2><p>A two-level home settling into dusk.</p></div>
+      <div class="beat beat-cap" id="beat-2"><p class="eyebrow">Two levels</p><h2>Glass above,<br>garden below.</h2></div>
+      <div class="beat beat-cap" id="beat-3"><p class="eyebrow">The facade</p><h2>Arrive at<br>the water.</h2><p>Keep scrolling — then tap a floor.</p></div>
+      <div class="progress-rail" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div><i style="top:8%"></i><i style="top:42%"></i><i style="top:58%"></i><i style="top:92%"></i></div>
 
       <div class="stage-scrim" id="stage-scrim" aria-hidden="true"></div>
 
@@ -1652,24 +1664,24 @@
         <polygon
           id="dim-ground"
           class="floor-dim is-active"
-          points="0,545 720,470 720,765 0,725"
+          points="0,590 720,610 720,860 0,850"
         ></polygon>
         <polygon
           id="dim-upper"
           class="floor-dim"
-          points="0,215 95,150 720,15 720,470 0,545"
+          points="0,210 170,170 720,40 720,610 0,590"
         ></polygon>
 
         <!-- Active outlines -->
         <polygon
           id="outline-ground"
           class="floor-outline"
-          points="0,545 720,470 720,765 0,725"
+          points="0,590 720,610 720,860 0,850"
         ></polygon>
         <polygon
           id="outline-upper"
           class="floor-outline"
-          points="0,215 95,150 720,15 720,470 0,545"
+          points="0,210 170,170 720,40 720,610 0,590"
         ></polygon>
 
         <!-- Pointer hit targets (hover moves highlight; clicking either floor scrolls to its dollhouse) -->
@@ -1677,13 +1689,13 @@
           id="hit-ground"
           class="floor-hit"
           data-floor="ground"
-          points="0,545 720,470 720,765 0,725"
+          points="0,590 720,610 720,860 0,850"
         ></polygon>
         <polygon
           id="hit-upper"
           class="floor-hit"
           data-floor="upper"
-          points="0,215 95,150 720,15 720,470 0,545"
+          points="0,210 170,170 720,40 720,610 0,590"
         ></polygon>
 
         <!-- Step 5: Amenity hotspot marker on the pool terrace -->
@@ -1695,11 +1707,11 @@
           aria-label="Infinity Pool — view the pool terrace"
         >
           <title>Infinity Pool — view the pool terrace</title>
-          <circle class="amenity-hit" cx="360" cy="950" r="24" fill="transparent"></circle>
-          <circle class="amenity-pulse" cx="360" cy="950" r="6"></circle>
-          <circle class="amenity-dot" cx="360" cy="950" r="5"></circle>
-          <rect class="amenity-pill" x="298" y="978" width="124" height="26" rx="13"></rect>
-          <text class="amenity-label" x="360" y="995" text-anchor="middle">INFINITY POOL</text>
+          <circle class="amenity-hit" cx="360" cy="980" r="24" fill="transparent"></circle>
+          <circle class="amenity-pulse" cx="360" cy="980" r="6"></circle>
+          <circle class="amenity-dot" cx="360" cy="980" r="5"></circle>
+          <rect class="amenity-pill" x="298" y="1008" width="124" height="26" rx="13"></rect>
+          <text class="amenity-label" x="360" y="1025" text-anchor="middle">INFINITY POOL</text>
         </g>
 
         <!-- Step 5 correction: portrait-phone amenity hotspot centred in 390x844 slice -->
@@ -1711,11 +1723,11 @@
           aria-label="Infinity Pool — view the pool terrace"
         >
           <title>Infinity Pool — view the pool terrace</title>
-          <circle class="amenity-hit" cx="360" cy="950" r="24" fill="transparent"></circle>
-          <circle class="amenity-pulse" cx="360" cy="950" r="6"></circle>
-          <circle class="amenity-dot" cx="360" cy="950" r="5"></circle>
-          <rect class="amenity-pill" x="298" y="978" width="124" height="26" rx="13"></rect>
-          <text class="amenity-label" x="360" y="995" text-anchor="middle">INFINITY POOL</text>
+          <circle class="amenity-hit" cx="360" cy="980" r="24" fill="transparent"></circle>
+          <circle class="amenity-pulse" cx="360" cy="980" r="6"></circle>
+          <circle class="amenity-dot" cx="360" cy="980" r="5"></circle>
+          <rect class="amenity-pill" x="298" y="1008" width="124" height="26" rx="13"></rect>
+          <text class="amenity-label" x="360" y="1025" text-anchor="middle">INFINITY POOL</text>
         </g>
       </svg>
 
@@ -1972,9 +1984,6 @@
     </div>
   </div>
 
-  <script src="libs/lenis.min.js"></script>
-  <script src="libs/gsap.min.js"></script>
-  <script src="libs/ScrollTrigger.min.js"></script>
   <script>
     (function () {
       'use strict';
@@ -2279,20 +2288,7 @@
       }
 
       /* Sync facade floor highlight: scroll interpolation owns it unless hovering, reduced-motion, or re-entry hold */
-      function syncFacadeHighlight() {
-        if (
-          layer === 'facade' &&
-          !hoveredFloor &&
-          !reducedMotion &&
-          !pendingEntryFloor &&
-          facadeReentryYVh === null
-        ) {
-          applyFacadeScrollInterpolation((currentYVh - 200) / 100);
-          return;
-        }
-        clearFacadeScrollInterpolation();
-        renderFloorHighlight();
-      }
+      function syncFacadeHighlight() { clearFacadeScrollInterpolation(); renderFloorHighlight(); }
 
       function applyFloorVisuals(floor, immediate) {
         var other = floor === 'ground' ? 'upper' : 'ground';
@@ -2455,58 +2451,63 @@
         return 1 - Math.pow(1 - t, 3);
       }
 
-      function journeyTo(dvh, opts) {
-        if (!isFrozen || !lenis) {
-          return;
-        }
-        markUserIntent();
-        opts = opts || {};
 
-        var clampedY = Math.max(0, Math.min(JOURNEY_VH, dvh));
-        var targetPx = yToPx(clampedY);
-        var distVh = Math.abs(clampedY - currentYVh);
-        var duration = opts.duration !== undefined
-          ? (reducedMotion ? 0 : opts.duration)
-          : (reducedMotion ? 0 : Math.min(3.2, Math.max(0.6, (distVh / 200) * 1.2)));
-
-        if (!reducedMotion) {
-          hudEl.style.transition = '';
-          floorSvg.style.transition = '';
-          siteNav.style.transition = '';
-          stageScrim.style.transition = '';
-        }
-
-        if (duration <= 0 || Math.abs(window.scrollY - targetPx) < 2) {
-          journeyAnimToken++;
-          isJourneyAnimating = false;
-          if (Math.abs(window.scrollY - targetPx) >= 2) {
-            lenis.scrollTo(targetPx, { immediate: true, force: true });
-            window.scrollTo(0, targetPx);
-          }
-          updateJourney(clampedY);
-          if (typeof opts.onComplete === 'function') {
-            opts.onComplete();
-          }
-          return;
-        }
-
-        var token = ++journeyAnimToken;
-        isJourneyAnimating = true;
-        lenis.scrollTo(targetPx, {
-          duration: duration,
-          easing: easeOutCubic,
-          onComplete: function () {
-            if (token !== journeyAnimToken) {
-              return;
-            }
-            isJourneyAnimating = false;
-            updateJourney(clampedY);
-            if (typeof opts.onComplete === 'function') {
-              opts.onComplete();
-            }
-          }
-        });
+      var tapSceneOpen = false;
+      function lockTapScroll(lock) {
+        html.classList.toggle('tap-lock', lock);
+        body.classList.toggle('tap-lock', lock);
       }
+      function openDollhouse(floor) {
+        sceneFloor = floor || sceneFloor;
+        chosenRoom = SCENE_DETAILS[sceneFloor].featuredRoom;
+        setFloor(sceneFloor, true);
+        setSceneFloor(sceneFloor, true);
+        primeFloorAssets(sceneFloor);
+        primeRoomAssets(sceneFloor);
+        interiorScene.classList.remove('is-active', 'is-exiting');
+        interiorScene.setAttribute('aria-hidden', 'true');
+        dollhouseScene.classList.remove('is-exiting', 'is-entering-room');
+        dollhouseScene.classList.add('is-active');
+        dollhouseScene.setAttribute('aria-hidden', 'false');
+        html.classList.add('is-scene-open'); body.classList.add('is-scene-open');
+        isSceneOpen = true; isInteriorOpen = false; tapSceneOpen = true;
+        layer = 'dollhouse'; isFrozen = true;
+        lockTapScroll(true);
+      }
+      function openInterior(floor, roomKey) {
+        sceneFloor = floor; chosenRoom = roomKey;
+        showInteriorForJourney(floor, roomKey);
+        interiorScene.setAttribute('aria-hidden', 'false');
+        isInteriorOpen = true; tapSceneOpen = true;
+        layer = 'interior'; isFrozen = true;
+        lockTapScroll(true);
+      }
+      function exitTapScenes(floor) {
+        hideAllScenesAndResetMedia();
+        html.classList.remove('is-scene-open', 'is-entering');
+        body.classList.remove('is-scene-open', 'is-entering');
+        tapSceneOpen = false;
+        lockTapScroll(false);
+        layer = 'facade'; isFrozen = true;
+        if (floor) setFloor(floor, true);
+        window.scrollTo(0, getMaxScroll());
+        renderScroll(1);
+      }
+      /* Old journey targets -> tap actions (film is scroll; floors/rooms are tap) */
+      function journeyTo(dvh, opts) {
+        opts = opts || {};
+        markUserIntent();
+        if (dvh <= 300) {
+          exitTapScenes(dvh >= 300 ? 'upper' : 'ground');
+        } else if (dvh < 800) {
+          openDollhouse(pendingEntryFloor || sceneFloor || activeFloor);
+          pendingEntryFloor = null;
+        } else {
+          openInterior(sceneFloor, chosenRoom);
+        }
+        if (typeof opts.onComplete === 'function') opts.onComplete();
+      }
+
 
       /* ===================================================================
          Part 2 — Continuous scroll-driven journey state machine
@@ -2615,408 +2616,150 @@
         closingScene.setAttribute('aria-hidden', isLanded ? 'false' : 'true');
       }
 
-      function updateJourney(yVh) {
-        if (isAmenityOpen) {
+
+      /* muz.li beats over 650svh: hold / act1 / midpoint hold / act2 / end wipe */
+      var FRAME_COUNT = 120;
+      var canvas = document.getElementById('film-canvas');
+      var ctx = canvas.getContext('2d');
+      var frameCache = new Map();
+      var drawnFrame = -1;
+      var targetP = 0, currentP = 0, rafId = null, lastTs = 0;
+      var beatEls = {
+        title: document.getElementById('beat-title'),
+        b1: document.getElementById('beat-1'),
+        b2: document.getElementById('beat-2'),
+        b3: document.getElementById('beat-3'),
+        fill: document.getElementById('progress-fill')
+      };
+      function frameSrc(i) { return 'assets/frames/f' + String(i + 1).padStart(3, '0') + '.webp'; }
+      function loadFrame(i) {
+        if (i < 0 || i >= FRAME_COUNT || frameCache.has(i)) return;
+        var img = new Image();
+        img.decoding = 'async';
+        img.onload = function () { if (i === drawnFrame || Math.abs(i - drawnFrame) <= 1) drawFrame(currentFilmFrame(), true); };
+        img.src = frameSrc(i);
+        frameCache.set(i, img);
+      }
+      function ensureWindow(center) {
+        for (var i = center - 10; i <= center + 10; i++) loadFrame(i);
+        frameCache.forEach(function (img, i) {
+          if (Math.abs(i - center) > 18 && i !== 0 && i !== FRAME_COUNT - 1) frameCache.delete(i);
+        });
+      }
+      function filmProgress(p) {
+        if (p <= 0.08) return 0;
+        if (p <= 0.42) return (p - 0.08) / 0.34 * 0.5;
+        if (p <= 0.58) return 0.5 + (p - 0.42) * 0.15; /* midpoint hold, 0.15x */
+        if (p <= 0.92) return 0.524 + (p - 0.58) / 0.34 * 0.476;
+        return 1;
+      }
+      function currentFilmFrame() { return Math.round(filmProgress(currentP) * (FRAME_COUNT - 1)); }
+      function sizeCanvas() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(canvas.clientWidth * dpr);
+        canvas.height = Math.round(canvas.clientHeight * dpr);
+        drawnFrame = -1;
+      }
+      function drawFrame(idx, force) {
+        if (idx === drawnFrame && !force) return;
+        var img = frameCache.get(idx);
+        if (!img || !img.complete || !img.naturalWidth) {
+          /* nearest decoded neighbour while sliding window catches up */
+          for (var d = 1; d <= 10; d++) {
+            var a = frameCache.get(idx - d), b = frameCache.get(idx + d);
+            if (a && a.complete && a.naturalWidth) { img = a; break; }
+            if (b && b.complete && b.naturalWidth) { img = b; break; }
+          }
+          if (!img || !img.complete || !img.naturalWidth) return;
+        }
+        var cw = canvas.width, ch = canvas.height;
+        var scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+        var w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+        ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+        drawnFrame = idx;
+      }
+      function range(p, a, b, c, d) {
+        if (p <= a || p >= d) return 0;
+        if (p < b) return (p - a) / (b - a);
+        if (p <= c) return 1;
+        return 1 - (p - c) / (d - c);
+      }
+      function setBeat(el, o) {
+        el.style.opacity = String(o);
+        el.style.transform = 'translateY(' + ((1 - o) * 26).toFixed(1) + 'px)';
+      }
+      function renderScroll(p) {
+        currentP = p;
+        currentYVh = p * JOURNEY_VH;
+        var idx = currentFilmFrame();
+        ensureWindow(idx);
+        drawFrame(idx);
+        /* title: letter-spacing opens once over the hold, then fades */
+        var t = Math.min(1, p / 0.08);
+        beatEls.title.style.letterSpacing = (0.08 + 0.26 * t).toFixed(3) + 'em';
+        beatEls.title.style.opacity = String(1 - range(p, 0.08, 0.16, 0.16, 0.17) * 0 + (p <= 0.08 ? 0 : -Math.min(1, (p - 0.08) / 0.08)));
+        beatEls.title.style.transform = 'translateY(' + (-range(p, 0.08, 0.16, 1, 1) * 30).toFixed(1) + 'px)';
+        setBeat(beatEls.b1, range(p, 0.14, 0.24, 0.36, 0.46));
+        setBeat(beatEls.b2, range(p, 0.40, 0.48, 0.56, 0.64));
+        setBeat(beatEls.b3, range(p, 0.64, 0.74, 0.86, 0.93));
+        beatEls.fill.style.transform = 'scaleY(' + p.toFixed(4) + ')';
+        if (heroUi) heroUi.style.opacity = String(Math.max(0, 1 - p / 0.06));
+        /* end panel wipe 0.92-1: facade HUD wipes up, tap floors live */
+        var w = Math.max(0, Math.min(1, (p - 0.92) / 0.08));
+        var facade = p >= 0.92;
+        isFrozen = facade;
+        html.classList.toggle('is-frozen', facade);
+        body.classList.toggle('is-frozen', facade);
+        html.classList.toggle('is-facade-layer', facade);
+        body.classList.toggle('is-facade-layer', facade);
+        layer = facade ? 'facade' : 'hero';
+        hudEl.style.clipPath = 'inset(' + ((1 - w) * 100).toFixed(1) + '% 0 0 0)';
+        hudEl.style.transform = 'translateY(' + ((1 - w) * 44).toFixed(1) + 'px)';
+        floorSvg.style.opacity = String(w);
+        siteNav.style.opacity = String(w);
+        stageScrim.style.opacity = String(w);
+        if (facade) { clearFacadeScrollInterpolation(); renderFloorHighlight(); }
+        if (p > 0.02) primeAmenityAssets();
+      }
+      function updateJourney(yVh) { renderScroll(Math.max(0, Math.min(1, yVh / JOURNEY_VH))); }
+      function scrollLoop(ts) {
+        var dt = lastTs ? Math.min(50, ts - lastTs) : 16;
+        lastTs = ts;
+        var diff = targetP - currentP;
+        if (reducedMotion || Math.abs(diff) < 0.0004) {
+          renderScroll(targetP);
+          rafId = null; lastTs = 0;
           return;
         }
-
-        currentYVh = Math.max(0, Math.min(JOURNEY_VH, yVh));
-        isFrozen = currentYVh >= 200;
-        html.classList.toggle('is-frozen', isFrozen);
-        body.classList.toggle('is-frozen', isFrozen);
-
-        if (currentYVh > 0) {
-          primeAmenityAssets();
-        }
-        var prevLayer = layer;
-        var nextLayer = getLayerForY(currentYVh);
-        layer = nextLayer;
-
-        var isFacade = nextLayer === 'facade';
-        html.classList.toggle('is-facade-layer', isFacade);
-        body.classList.toggle('is-facade-layer', isFacade);
-
-        /* Layer 0: Hero opening film scrub (0 <= y < 200) */
-        if (nextLayer === 'hero') {
-          if (heroUi) {
-            var heroUiOpacity = reducedMotion
-              ? (currentYVh < 60 ? 1 : 0)
-              : (1 - Math.max(0, Math.min(1, currentYVh / 60)));
-            heroUi.style.opacity = String(heroUiOpacity);
-          }
-
-          var overlayFade = reducedMotion
-            ? 0
-            : Math.max(0, Math.min(1, (currentYVh - 170) / 30));
-          setFacadeOverlayOpacity(overlayFade);
-
-          if (heroVideoErrored || (video && video.error)) {
-            if (video) {
-              video.classList.add('is-errored', 'is-hidden');
-            }
-            pendingScrub = null;
-          } else if (reducedMotion) {
-            if (video) {
-              try {
-                video.pause();
-                if (currentYVh < 100 && video.readyState >= 1 && video.currentTime > 0.03) {
-                  video.currentTime = 0;
-                }
-              } catch (e) {}
-              video.classList.toggle('is-hidden', currentYVh >= 100);
-            }
-            pendingScrub = null;
-          } else {
-            if (video) {
-              try {
-                video.pause();
-              } catch (e) {}
-              video.classList.remove('is-hidden');
-              pendingScrub = {
-                video: video,
-                progress: Math.max(0, Math.min(1, currentYVh / 200))
-              };
-            } else {
-              pendingScrub = null;
-            }
-          }
-
-          facadeReentryYVh = null;
-          hoveredFloor = null;
-          clearFacadeScrollInterpolation();
-          renderFloorHighlight();
-          hideAllScenesAndResetMedia();
-          return;
-        }
-
-        /* Settled hero -> still swap & clear hero fade overrides whenever y >= 200 */
-        if (heroUi) {
-          heroUi.style.opacity = '0';
-        }
-        clearFacadeOverlayOpacity();
-        if (video) {
-          video.classList.add('is-hidden');
-        }
-
-        /* Layer 1: Facade (200 <= y <= 300) */
-        if (isFacade) {
-          pendingScrub = null;
-
-          if (prevLayer === 'hero') {
-            facadeReentryYVh = null;
-            var entryFloor = currentYVh < 250 ? 'ground' : 'upper';
-            if (entryFloor !== activeFloor) {
-              setFloor(entryFloor, true);
-            }
-          } else if (prevLayer !== 'facade') {
-            /* Step 4A + Step 6 re-entry rule: land discretely on viewed floor and hold until scroll moves >= 2dvh */
-            facadeReentryYVh = currentYVh;
-            clearFacadeScrollInterpolation();
-            setFloor(sceneFloor, true);
-          } else {
-            if (facadeReentryYVh !== null && Math.abs(currentYVh - facadeReentryYVh) >= 2) {
-              facadeReentryYVh = null;
-            }
-            if (!pendingEntryFloor && facadeReentryYVh === null) {
-              var nextFloor = currentYVh < 250 ? 'ground' : 'upper';
-              if (nextFloor !== activeFloor) {
-                /* Immediate midpoint switch: copy/chips swap cleanly without fade-timer lag */
-                setFloor(nextFloor, true);
-              }
-            }
-          }
-
-          syncFacadeHighlight();
-          hideAllScenesAndResetMedia();
-          return;
-        }
-
-        facadeReentryYVh = null;
-
-        /* Crossing upward from hero/facade into Segment B+: latch floor & featured room */
-        if (prevLayer === 'facade' || prevLayer === 'hero') {
-          /* Derive Segment A selection at the boundary (min(y, 300)) so scroll jumps do not latch stale activeFloor */
-          var boundaryFloor = Math.min(currentYVh, 300) < 250 ? 'ground' : 'upper';
-          var targetFloor = pendingEntryFloor || boundaryFloor;
-          pendingEntryFloor = null;
-          if (targetFloor !== activeFloor) {
-            setFloor(targetFloor, true);
-          }
-          sceneFloor = targetFloor;
-          chosenRoom = SCENE_DETAILS[sceneFloor].featuredRoom;
-          setSceneFloor(sceneFloor, true);
-          primeFloorAssets(sceneFloor);
-          primeRoomAssets(sceneFloor);
-          hoveredFloor = null;
-          clearFacadeScrollInterpolation();
-          renderFloorHighlight();
-          if (!reducedMotion) {
-            hudEl.style.transition = '';
-            floorSvg.style.transition = '';
-            siteNav.style.transition = '';
-            stageScrim.style.transition = '';
-          }
-        }
-
-        html.classList.add('is-entering', 'is-scene-open');
-        body.classList.add('is-entering', 'is-scene-open');
-        primeFloorAssets(sceneFloor);
-        primeRoomAssets(sceneFloor);
-
-        /* Layer 2: Segment B — Zoom scrub (300 < y < 500) */
-        if (nextLayer === 'entering') {
-          if (zoomHideTimer) {
-            clearTimeout(zoomHideTimer);
-            zoomHideTimer = null;
-          }
-          if (interiorSettleTimer) {
-            clearTimeout(interiorSettleTimer);
-            interiorSettleTimer = null;
-          }
-          stopParallax();
-          restoreDollhouseUnderneath();
-
-          dollhouseScene.classList.remove('is-active', 'is-exiting');
-          dollhouseScene.setAttribute('aria-hidden', 'true');
-          interiorScene.classList.remove('is-active', 'is-exiting');
-          interiorScene.setAttribute('aria-hidden', 'true');
-          updateClosingVisuals(0, false);
-
-          isZooming = true;
-          isSceneOpen = false;
-          isRoomEntering = false;
-          isInteriorOpen = false;
-
-          var otherFloor = sceneFloor === 'ground' ? 'upper' : 'ground';
-          pauseResetSingleVideo(zoomVideos[otherFloor]);
-
-          var zv = zoomVideos[sceneFloor];
-          if (!reducedMotion && zv && !zv.error) {
-            zv.classList.add('is-active');
-            pendingScrub = {
-              video: zv,
-              progress: Math.max(0, Math.min(1, (currentYVh - 300) / 200))
-            };
-          } else {
-            pendingScrub = null;
-            if (zv) {
-              zv.classList.remove('is-active');
-            }
-          }
-          return;
-        }
-
-        /* Layer 3: Dollhouse dwell (500 <= y < 600) */
-        if (nextLayer === 'dollhouse') {
-          if (interiorSettleTimer) {
-            clearTimeout(interiorSettleTimer);
-            interiorSettleTimer = null;
-          }
-          pendingScrub = null;
-          restoreDollhouseUnderneath();
-
-          interiorScene.classList.remove('is-active', 'is-exiting');
-          interiorScene.setAttribute('aria-hidden', 'true');
-          updateClosingVisuals(0, false);
-
-          if (!dollhouseScene.classList.contains('is-active')) {
-            setSceneFloor(sceneFloor, true);
-            dollhouseScene.classList.remove('is-exiting');
-            dollhouseScene.classList.add('is-active');
-          }
-          dollhouseScene.setAttribute('aria-hidden', 'false');
-
-          isZooming = false;
-          isSceneOpen = true;
-          isRoomEntering = false;
-          isInteriorOpen = false;
-
-          if (prevLayer === 'entering' && !reducedMotion) {
-            if (!zoomHideTimer) {
-              zoomHideTimer = setTimeout(function () {
-                stopAndResetZoomVideos();
-                zoomHideTimer = null;
-              }, 220);
-            }
-          } else {
-            if (zoomHideTimer) {
-              clearTimeout(zoomHideTimer);
-              zoomHideTimer = null;
-            }
-            stopAndResetZoomVideos();
-          }
-          return;
-        }
-
-        /* Layer 4: Segment C — Room fly-in scrub (600 <= y < 800) */
-        if (nextLayer === 'room-entering') {
-          if (zoomHideTimer) {
-            clearTimeout(zoomHideTimer);
-            zoomHideTimer = null;
-          }
-          if (interiorSettleTimer) {
-            clearTimeout(interiorSettleTimer);
-            interiorSettleTimer = null;
-          }
-          stopAndResetZoomVideos();
-
-          if (!dollhouseScene.classList.contains('is-active')) {
-            setSceneFloor(sceneFloor, true);
-            dollhouseScene.classList.remove('is-exiting');
-            dollhouseScene.classList.add('is-active');
-          }
-          dollhouseScene.classList.add('is-entering-room');
-          dollhouseScene.setAttribute('aria-hidden', 'true');
-
-          if (parallaxRaf) {
-            cancelAnimationFrame(parallaxRaf);
-            parallaxRaf = null;
-          }
-          parallaxTargetX = 0;
-          parallaxTargetY = 0;
-          parallaxCurrentX = 0;
-          parallaxCurrentY = 0;
-          parallaxLastTime = 0;
-          if (canParallax && dollhouseParallax) {
-            dollhouseParallax.style.transform = 'translate3d(0, 0, 0) scale(1)';
-          }
-
-          interiorScene.classList.remove('is-active', 'is-exiting');
-          interiorScene.setAttribute('aria-hidden', 'true');
-          updateClosingVisuals(0, false);
-
-          isZooming = false;
-          isSceneOpen = true;
-          isRoomEntering = true;
-          isInteriorOpen = false;
-
-          var activeRv = roomVideos[sceneFloor] && roomVideos[sceneFloor][chosenRoom];
-          hideAllRoomVideosExcept(activeRv);
-          if (!reducedMotion && activeRv && !activeRv.error) {
-            activeRv.classList.add('is-active');
-            pendingScrub = {
-              video: activeRv,
-              progress: Math.max(0, Math.min(1, (currentYVh - 600) / 200))
-            };
-          } else {
-            pendingScrub = null;
-          }
-          return;
-        }
-
-        /* Layers 5 & 6: Interior dwell (800 <= y < 900) & Closing fade (y >= 900) */
-        if (zoomHideTimer) {
-          clearTimeout(zoomHideTimer);
-          zoomHideTimer = null;
-        }
-        stopAndResetZoomVideos();
-        pendingScrub = null;
-
-        if (!dollhouseScene.classList.contains('is-active')) {
-          setSceneFloor(sceneFloor, true);
-          dollhouseScene.classList.add('is-active');
-        }
-        dollhouseScene.setAttribute('aria-hidden', 'true');
-
-        if (!isInteriorOpen || interiorFloor !== sceneFloor || interiorRoom !== chosenRoom) {
-          showInteriorForJourney(sceneFloor, chosenRoom);
-        }
-
-        isZooming = false;
-        isSceneOpen = true;
-        isRoomEntering = false;
-        isInteriorOpen = true;
-
-        if (prevLayer === 'room-entering' && !reducedMotion) {
-          if (!interiorSettleTimer) {
-            interiorSettleTimer = setTimeout(function () {
-              restoreDollhouseUnderneath();
-              interiorSettleTimer = null;
-            }, 220);
-          }
-        } else if (prevLayer !== 'interior' && prevLayer !== 'closing') {
-          if (interiorSettleTimer) {
-            clearTimeout(interiorSettleTimer);
-            interiorSettleTimer = null;
-          }
-          restoreDollhouseUnderneath();
-        }
-
-        if (nextLayer === 'interior') {
-          updateClosingVisuals(0, false);
-          interiorScene.setAttribute('aria-hidden', 'false');
-        } else {
-          var closingOpacity = reducedMotion
-            ? (currentYVh >= 990 ? 1 : 0)
-            : Math.max(0, Math.min(1, (currentYVh - 912) / 88));
-          var isLanded = currentYVh >= 990;
-          updateClosingVisuals(closingOpacity, isLanded);
-          interiorScene.setAttribute('aria-hidden', isLanded ? 'true' : 'false');
-        }
+        var alpha = 1 - Math.exp(-dt / 110); /* tau 110ms */
+        renderScroll(currentP + diff * alpha);
+        rafId = requestAnimationFrame(scrollLoop);
+      }
+      function onScroll() {
+        if (tapSceneOpen || isAmenityOpen) return;
+        var max = getMaxScroll();
+        targetP = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
+        if (!rafId) { lastTs = 0; rafId = requestAnimationFrame(scrollLoop); }
       }
 
       function initScrollSystem() {
-        gsap.registerPlugin(ScrollTrigger);
-
-        lenis = new Lenis({
-          duration: 0.5,
-          smoothWheel: true,
-          wheelMultiplier: 1,
-          touchMultiplier: 1.2,
-          respectReducedMotion: true
-        });
-
-        lenis.on('scroll', function () {
-          ScrollTrigger.update();
-        });
-
-        /* Cancel programmatic journey flag if user grabs wheel/touch mid-scroll */
-        var cancelJourneyOnUserInput = function () {
-          if (isJourneyAnimating) {
-            journeyAnimToken++;
-            isJourneyAnimating = false;
-            pendingEntryFloor = null;
-          }
-        };
-        window.addEventListener('wheel', cancelJourneyOnUserInput, { passive: true });
-        window.addEventListener('touchstart', cancelJourneyOnUserInput, { passive: true });
-
-        gsap.ticker.add(function (time) {
-          lenis.raf(time * 1000);
-          if (pendingScrub && !reducedMotion) {
-            var v = pendingScrub.video;
-            var p = pendingScrub.progress;
-            if (v && v.readyState >= 1 && isFinite(v.duration) && v.duration > 0) {
-              var targetTime = p * v.duration;
-              try {
-                if (Math.abs(targetTime - v.currentTime) > 0.03) {
-                  if (typeof v.fastSeek === 'function') {
-                    v.fastSeek(targetTime);
-                  } else {
-                    v.currentTime = targetTime;
-                  }
-                }
-              } catch (e) {}
-            }
-          }
-        });
-        gsap.ticker.lagSmoothing(0);
-
-        scrollTriggerInstance = ScrollTrigger.create({
-          trigger: '#scroll-track',
-          start: 'top top',
-          end: 'bottom bottom',
-          onUpdate: function (self) {
-            if (isAmenityOpen) {
-              return;
-            }
-            /* Step 6: pure scroll-position state derivation — no snapping anywhere */
-            var yVh = self.progress * JOURNEY_VH;
-            updateJourney(yVh);
-          }
-        });
-
-        ScrollTrigger.refresh();
+        sizeCanvas();
+        loadFrame(0); loadFrame(FRAME_COUNT - 1);
+        ensureWindow(0);
+        var poster = new Image();
+        poster.onload = function () { drawFrame(0, true); };
+        poster.src = 'assets/poster.webp';
+        frameCache.set(0, poster);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+        /* idle-preload the rest sequentially (3.7MB total) after first paint */
+        var next = 11;
+        var idle = window.requestIdleCallback || function (cb) { return setTimeout(cb, 300); };
+        (function preload() {
+          var n = 0;
+          while (next < FRAME_COUNT && n < 8) { loadFrame(next++); n++; }
+          if (next < FRAME_COUNT) idle(preload);
+        })();
       }
 
       function setupChips() {
@@ -3053,7 +2796,8 @@
       }
 
       function setupHeroVideoError() {
-        if (!video) {
+        if (!video) { return; }
+        if (false) {
           return;
         }
         var markErrored = function () {
@@ -3477,9 +3221,6 @@
         html.classList.add('is-amenity-open');
         body.classList.add('is-amenity-open');
 
-        if (lenis) {
-          lenis.stop();
-        }
 
         if (reducedMotion || !amenityVideo || amenityVideo.error) {
           openAmenityScene(true);
@@ -3547,7 +3288,7 @@
         amenityScene.setAttribute('aria-hidden', 'true');
 
         /* Always return to facade Ground at y=200, leaving journey/parallax untouched */
-        var facadeGroundPx = yToPx(200);
+        var facadeGroundPx = getMaxScroll();
         facadeReentryYVh = null;
         pendingEntryFloor = null;
         clearFacadeScrollInterpolation();
@@ -3557,14 +3298,7 @@
         html.classList.remove('is-amenity-open');
         body.classList.remove('is-amenity-open');
 
-        if (lenis) {
-          lenis.start();
-          lenis.scrollTo(facadeGroundPx, { immediate: true, force: true });
-        }
-        if (typeof ScrollTrigger !== 'undefined' && scrollTriggerInstance) {
-          ScrollTrigger.refresh();
-        }
-        updateJourney(200);
+        targetP = 1; renderScroll(1);
 
         if (viaKeyboard) {
           var focusTarget = (lastAmenityTrigger && getComputedStyle(lastAmenityTrigger).display !== 'none')
@@ -3607,9 +3341,6 @@
         isOverlayOpen = true;
         html.classList.add('is-overlay-open');
         body.classList.add('is-overlay-open');
-        if (lenis) {
-          lenis.stop();
-        }
 
         enquireOverlay.setAttribute('aria-hidden', 'false');
         enquireOverlay.classList.add('is-active');
@@ -3626,9 +3357,6 @@
         html.classList.remove('is-overlay-open');
         body.classList.remove('is-overlay-open');
 
-        if (lenis && !isAmenityOpen) {
-          lenis.start();
-        }
 
         if (enquireTrigger && typeof enquireTrigger.focus === 'function' && enquireTrigger.isConnected) {
           enquireTrigger.focus({ preventScroll: true });
@@ -3718,7 +3446,7 @@
 
         interiorChips.addEventListener('click', function (e) {
           var chip = e.target.closest('.chip');
-          if (!chip || !isInteriorOpen || currentYVh >= 990 || isAmenityOpen || isOverlayOpen) {
+          if (!chip || !isInteriorOpen || isAmenityOpen || isOverlayOpen) {
             return;
           }
           var roomKey = chip.getAttribute('data-room');
@@ -3728,7 +3456,7 @@
         });
 
         interiorCloseBtn.addEventListener('click', function () {
-          if (!isFrozen || (layer !== 'interior' && layer !== 'closing') || currentYVh >= 990 || isAmenityOpen || isOverlayOpen) {
+          if (!isFrozen || (layer !== 'interior' && layer !== 'closing') || isAmenityOpen || isOverlayOpen) {
             return;
           }
           journeyTo(500, {
@@ -3884,14 +3612,7 @@
         });
       }
 
-      window.addEventListener('resize', function () {
-        if (lenis) {
-          lenis.resize();
-        }
-        if (typeof ScrollTrigger !== 'undefined' && scrollTriggerInstance) {
-          ScrollTrigger.refresh();
-        }
-      });
+      window.addEventListener('resize', function () { sizeCanvas(); drawFrame(currentFilmFrame(), true); onScroll(); });
 
       initStrokeLengths();
       setupUserIntentListeners();
