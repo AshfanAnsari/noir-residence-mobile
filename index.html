@@ -1657,31 +1657,31 @@
         class="floor-svg"
         id="floor-svg"
         viewBox="0 0 720 1280"
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
       >
         <!-- Dim inactive floor by 28% black (active floor stays undimmed) -->
         <polygon
           id="dim-ground"
           class="floor-dim is-active"
-          points="0,590 720,610 720,860 0,850"
+          points="40,720 665,720 665,855 40,855"
         ></polygon>
         <polygon
           id="dim-upper"
           class="floor-dim"
-          points="0,210 170,170 720,40 720,610 0,590"
+          points="40,385 665,385 665,720 40,720"
         ></polygon>
 
         <!-- Active outlines -->
         <polygon
           id="outline-ground"
           class="floor-outline"
-          points="0,590 720,610 720,860 0,850"
+          points="40,720 665,720 665,855 40,855"
         ></polygon>
         <polygon
           id="outline-upper"
           class="floor-outline"
-          points="0,210 170,170 720,40 720,610 0,590"
+          points="40,385 665,385 665,720 40,720"
         ></polygon>
 
         <!-- Pointer hit targets (hover moves highlight; clicking either floor scrolls to its dollhouse) -->
@@ -1689,13 +1689,13 @@
           id="hit-ground"
           class="floor-hit"
           data-floor="ground"
-          points="0,590 720,610 720,860 0,850"
+          points="40,720 665,720 665,855 40,855"
         ></polygon>
         <polygon
           id="hit-upper"
           class="floor-hit"
           data-floor="upper"
-          points="0,210 170,170 720,40 720,610 0,590"
+          points="40,385 665,385 665,720 40,720"
         ></polygon>
 
         <!-- Step 5: Amenity hotspot marker on the pool terrace -->
@@ -2673,7 +2673,12 @@
           if (!img || !img.complete || !img.naturalWidth) return;
         }
         var cw = canvas.width, ch = canvas.height;
-        var scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+        /* cover fill behind, then contain on top: whole house always fully visible, nothing cropped */
+        ctx.filter = 'blur(28px) brightness(0.72)';
+        var cs = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+        ctx.drawImage(img, (cw - img.naturalWidth * cs) / 2, (ch - img.naturalHeight * cs) / 2, img.naturalWidth * cs, img.naturalHeight * cs);
+        ctx.filter = 'none';
+        var scale = Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
         var w = img.naturalWidth * scale, h = img.naturalHeight * scale;
         ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
         drawnFrame = idx;
